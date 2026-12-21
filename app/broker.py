@@ -2,6 +2,7 @@ import os
 import secrets
 import sqlite3
 import logging
+import psycopg
 
 from contextlib import asynccontextmanager
 
@@ -110,10 +111,11 @@ CONSUMER_AUTH = [
 ]
 
 
+@app.exception_handler(psycopg.Error)
 @app.exception_handler(sqlite3.Error)
 async def database_error(
     request: Request,
-    exc: sqlite3.Error
+    exc: Exception
 ):
 
     logger.error("Delivery buffer unavailable")
@@ -124,7 +126,6 @@ async def database_error(
             "detail": "Delivery buffer unavailable"
         }
     )
-
 
 @app.get("/")
 def root():
